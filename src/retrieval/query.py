@@ -130,6 +130,14 @@ QA_PROMPT = PromptTemplate(
 )
 
 
+def _money(value: float) -> str:
+    """716924000000 -> "$716.9 billion". Smaller amounts are shown in millions."""
+    sign, value = ("-" if value < 0 else ""), abs(value)
+    if value >= 999.95e6:  # from here up, millions would round to "1,000.0"
+        return f"{sign}${value / 1e9:,.1f} billion"
+    return f"{sign}${value / 1e6:,.1f} million"
+
+
 def detect_tickers(question: str) -> list[str]:
     """Return the tickers whose company name, alias or ticker appear in the question."""
     lowered = question.lower()
@@ -216,7 +224,7 @@ def answer_ranking(question: str, tickers: list[str] | None = None) -> dict | No
 
     sources = []
     for ticker, row, item in shown:
-        text = (f"{row['company']} ({ticker}): ${item['value'] / 1e6:,.0f} million, "
+        text = (f"{row['company']} ({ticker}): {_money(item['value'])}, "
                 f"fiscal year {row['fiscal_year']} (ended {row['fiscal_year_end']})")
         if item["note"]:
             text += f" - {item['note']}"
@@ -247,7 +255,21 @@ def _chunks_per_company(n_companies: int, top_k: int) -> int:
     return 2
 
 
-def query(question: str, tickers: list[str] | None = None, top_k: int = 5) -> dict:
+def companies_searched(question: str, tickers: list[str] | None = None) -> str:
+    """Describe which companies a question will search, for the "Searching:" line."""
+    targets = _choose_tickers(question, tickers)
+    if len(targets) == len(COMPANIES):
+        return f"all {len(COMPANIES)} companies"
+    return ", ".join(f"{COMPANIES[t]} ({t})" for t in targets)
+
+
+def open_vector_store() -> PineconeVectorStore:
+    """Connect to the Pinecone index."""
+    return PineconeVectorStore(pinecone_index=config.pc.Index(INDEX_NAME))
+
+
+def query(question: str, tickers: list[str] | None = None, top_k: int = 5,
+          vector_store: PineconeVectorStore | None = None) -> dict:
     """
     Answer a question using SEC filing data from Pinecone.
 
@@ -256,6 +278,7 @@ def query(question: str, tickers: list[str] | None = None, top_k: int = 5) -> di
         tickers  — companies allowed by the sidebar (e.g. ["AAPL", "MSFT"]).
                    None means all companies.
         top_k    — chunks to retrieve when only one company is searched
+        vector_store — an open Pinecone connection to reuse (the app passes one)
 
     Returns a dict with:
         answer   — the LLM's answer as a string
@@ -266,7 +289,7 @@ def query(question: str, tickers: list[str] | None = None, top_k: int = 5) -> di
     if ranking:
         return ranking
 
-    vector_store = PineconeVectorStore(pinecone_index=config.pc.Index(INDEX_NAME))
+    vector_store = vector_store or open_vector_store()
 
     targets = _choose_tickers(question, tickers)
     per_company = _chunks_per_company(len(targets), top_k)

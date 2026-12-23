@@ -37,6 +37,8 @@ Ranking question → Financials table → Exact figures
 4. **Retrieve** — Find the most relevant chunks for any query
 5. **Generate** — Groq LLM produces an answer grounded in retrieved context
 
+**Usage limits:** 10 questions per 10 minutes for each session, 200 per hour for everyone together, 40 AI-written answers per day for everyone together, and 500 characters per question. Ranking questions don't use the AI, so they don't count towards the daily 40.
+
 **Ranking router:** simple ranking questions, like *"Which company has the most revenue?"*, skip text search and the LLM. They are answered from `facts/financials.json`: revenue, net income, operating income, R&D expense, total assets and cash for each company's latest fiscal year, taken from the XBRL data in its 10-K. Missing figures are listed as missing, never estimated.
 
 ---
