@@ -89,6 +89,16 @@ Results from `eval.py` on December 22, 2026:
 - **Hard questions:** 4.5/10 on average over two runs (December 23, 2026). These check that the final answer states the right fact, not just that a matching chunk was found, so they are a much tougher test than the 22/22.
 - **Ranking questions:** 3/3 put the right company first, checked against `facts/financials.json`.
 
+**Reranking was tested on December 23, 2026 and not added.** Reranking means a second model re-scores the search results. The version tested keeps the top 2 plain search results per company and fills the rest from 40 reranked candidates. Our limits were 690 MB of memory (Streamlit Cloud's guaranteed minimum) and 10 extra seconds for a two-company question.
+
+| One CPU thread | Peak memory | Two-company search | Retrieval | Hard questions (2 runs) |
+|---|---|---|---|---|
+| No reranker (current) | 652 MB | about 1s | 22/22 | 4.5/10 |
+| ms-marco-MiniLM-L-6-v2 | 1,107 MB | 22s | 22/22 | 6/10 |
+| ms-marco-TinyBERT-L-2-v2 | 842 MB | 2s | 22/22 | not run, already over the memory limit |
+
+MiniLM gives better answers, so it is worth another look on a server with more memory and CPU.
+
 ---
 
 ## Project Status
