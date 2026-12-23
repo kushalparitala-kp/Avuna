@@ -84,8 +84,20 @@ HARD_CASES = [
     ("How many subscribers does Netflix have?",
      [r"\bnot?\b|n't\b|discontinued|no longer|stopped"]),
 ]
-# If one of these appears in the answer, the question fails (here: a made-up subscriber count)
+# If one of these appears, the question fails even when the right number is also there.
+# Each one is a wrong claim the model has really made.
 HARD_FORBIDDEN = {
+    # Giving the change since 2024 ($1.46 billion) as the whole reduction
+    "How much did Meta's virtual reality business reduce its 2025 operating profit?":
+        r"reduc[^.]{0,80}1\.46 billion",
+    # Saying OpenAI lowered net income (that was the year before, by $3.6 billion)
+    "How did Microsoft's stake in OpenAI affect its fiscal 2026 net income?":
+        r"(?:reduc|lower|pull|drag|negative)\w*(?:(?!3\.6).){0,120}?"
+        r"(?:net.income(?! by \$3\.6)|4\.96|4,963|\b5(?:\.0)? billion)",
+    # Giving Visa's U.S. growth (8%) without saying it is U.S. only
+    "Compare Visa and Mastercard on payments volume growth in their latest fiscal year.":
+        r"visa(?:(?!mastercard|u\.s\.).){0,250}?(?<![\d.,])8%",
+    # Making up a subscriber count
     "How many subscribers does Netflix have?":
         r"\d[\d.,]* ?(?:million|billion)?(?: \w+){0,2} (?:subscribers|members|memberships)\b",
 }
