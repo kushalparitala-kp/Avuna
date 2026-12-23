@@ -1,7 +1,7 @@
 # Avuna — rules for Claude Code
 
 Avuna is a RAG app over SEC 10-K filings: edgartools -> LlamaIndex chunks ->
-all-MiniLM-L6-v2 embeddings -> Pinecone index "avuna" -> Groq llama-3.3-70b -> Streamlit UI.
+all-MiniLM-L6-v2 embeddings -> Pinecone index "avuna" -> Groq GPT-OSS 120B -> Streamlit UI.
 
 ## How to work
 - Think before coding and state your assumptions.

@@ -1,0 +1,952 @@
+{
+  "AAPL": {
+    "company": "Apple",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-09-26",
+    "filed": "2026-11-03",
+    "metrics": {
+      "revenue": {
+        "value": 478834000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 132175000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 158063000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 45765000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 404548000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 36305000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "MSFT": {
+    "company": "Microsoft",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-06-30",
+    "filed": "2026-07-29",
+    "metrics": {
+      "revenue": {
+        "value": 331839000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 133749000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 155237000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 35562000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 758376000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 20935000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "NVDA": {
+    "company": "NVIDIA",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-01-25",
+    "filed": "2026-02-25",
+    "metrics": {
+      "revenue": {
+        "value": 215938000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 120067000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 130387000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 18497000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 206803000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 10605000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "AMZN": {
+    "company": "Amazon",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-06",
+    "metrics": {
+      "revenue": {
+        "value": 716924000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 77670000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 79975000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 108521000000,
+        "tag": "amzn:TechnologyAndInfrastructureExpense",
+        "note": "Amazon reports \"technology and infrastructure\", which is broader than R&D"
+      },
+      "total_assets": {
+        "value": 818042000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 86810000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "GOOGL": {
+    "company": "Alphabet",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-05",
+    "metrics": {
+      "revenue": {
+        "value": 402836000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 132170000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 129039000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 61087000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 595281000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 30708000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "META": {
+    "company": "Meta",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-01-29",
+    "metrics": {
+      "revenue": {
+        "value": 200966000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 60458000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 83276000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 57372000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 366021000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 35873000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "TSLA": {
+    "company": "Tesla",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-01-29",
+    "metrics": {
+      "revenue": {
+        "value": 94827000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 3794000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 4355000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 6411000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 137806000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 16513000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "AVGO": {
+    "company": "Broadcom",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-11-01",
+    "filed": "2026-12-16",
+    "metrics": {
+      "revenue": {
+        "value": 106531000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 45466000000,
+        "tag": "us-gaap:ProfitLoss",
+        "note": "includes any share belonging to minority owners"
+      },
+      "operating_income": {
+        "value": 54742000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 11826000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 203203000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 28624000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "JPM": {
+    "company": "JPMorgan",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-13",
+    "metrics": {
+      "revenue": {
+        "value": 182447000000,
+        "tag": "us-gaap:Revenues",
+        "note": "net of interest expense, as banks report it"
+      },
+      "net_income": {
+        "value": 57048000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 4424900000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 343338000000,
+        "tag": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "note": "includes any restricted cash"
+      }
+    }
+  },
+  "UNH": {
+    "company": "UnitedHealth",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-03-02",
+    "metrics": {
+      "revenue": {
+        "value": 447567000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 12056000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 18964000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 309581000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 24365000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "BRK-B": {
+    "company": "Berkshire Hathaway",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-03-02",
+    "metrics": {
+      "revenue": {
+        "value": 371444000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 66968000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 1222176000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 52569000000,
+        "tag": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "note": "includes any restricted cash"
+      }
+    }
+  },
+  "LLY": {
+    "company": "Eli Lilly",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-12",
+    "metrics": {
+      "revenue": {
+        "value": 65179000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 20640000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "rd_expense": {
+        "value": 13337000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
+        "note": "excludes acquired in-process R&D"
+      },
+      "total_assets": {
+        "value": 112476000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 7268000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "XOM": {
+    "company": "ExxonMobil",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-18",
+    "metrics": {
+      "revenue": {
+        "value": 332238000000,
+        "tag": "us-gaap:Revenues",
+        "note": "total revenues and other income"
+      },
+      "net_income": {
+        "value": 28844000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "rd_expense": {
+        "value": 1200000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 448980000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 10681000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "V": {
+    "company": "Visa",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-09-30",
+    "filed": "2026-11-05",
+    "metrics": {
+      "revenue": {
+        "value": 45903000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 23504000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 28110000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 94360000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 12938000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "JNJ": {
+    "company": "Johnson & Johnson",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-28",
+    "filed": "2026-02-11",
+    "metrics": {
+      "revenue": {
+        "value": 94193000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 26804000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "rd_expense": {
+        "value": 14665000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
+        "note": "excludes acquired in-process R&D"
+      },
+      "total_assets": {
+        "value": 199210000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 19709000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "MA": {
+    "company": "Mastercard",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-11",
+    "metrics": {
+      "revenue": {
+        "value": 32791000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 14968000000,
+        "tag": "us-gaap:ProfitLoss",
+        "note": "includes any share belonging to minority owners"
+      },
+      "operating_income": {
+        "value": 18897000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 54157000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 10566000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "PG": {
+    "company": "Procter & Gamble",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-06-30",
+    "filed": "2026-08-04",
+    "metrics": {
+      "revenue": {
+        "value": 87032000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 16046000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 19748000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 2100000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 126521000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 9942000000,
+        "tag": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "note": "includes any restricted cash"
+      }
+    }
+  },
+  "HD": {
+    "company": "Home Depot",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2026-02-01",
+    "filed": "2026-03-18",
+    "metrics": {
+      "revenue": {
+        "value": 164683000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 14156000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 20890000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 105095000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 1389000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "COST": {
+    "company": "Costco",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-08-30",
+    "filed": "2026-10-07",
+    "metrics": {
+      "revenue": {
+        "value": 303154000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 9226000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 11685000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 89045000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 20207000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "ABBV": {
+    "company": "AbbVie",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-20",
+    "metrics": {
+      "revenue": {
+        "value": 61160000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 4226000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 15075000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 9096000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost",
+        "note": "excludes acquired in-process R&D"
+      },
+      "total_assets": {
+        "value": 133960000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 5229000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "WMT": {
+    "company": "Walmart",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-01-31",
+    "filed": "2026-03-13",
+    "metrics": {
+      "revenue": {
+        "value": 713163000000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 21893000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 29825000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 284668000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 10727000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "BAC": {
+    "company": "Bank of America",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-02-25",
+    "metrics": {
+      "revenue": {
+        "value": 113097000000,
+        "tag": "us-gaap:Revenues",
+        "note": "net of interest expense, as banks report it"
+      },
+      "net_income": {
+        "value": 30509000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "rd_expense": {
+        "value": null,
+        "tag": null,
+        "note": null
+      },
+      "total_assets": {
+        "value": 3411738000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 231845000000,
+        "tag": "us-gaap:CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents",
+        "note": "includes any restricted cash"
+      }
+    }
+  },
+  "NFLX": {
+    "company": "Netflix",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2025-12-31",
+    "filed": "2026-01-23",
+    "metrics": {
+      "revenue": {
+        "value": 45183036000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 10981201000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 13326603000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 3391390000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 55596993000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 9033681000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "CRM": {
+    "company": "Salesforce",
+    "fiscal_year": 2025,
+    "fiscal_year_end": "2026-01-31",
+    "filed": "2026-03-02",
+    "metrics": {
+      "revenue": {
+        "value": 41525000000,
+        "tag": "us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax",
+        "note": null
+      },
+      "net_income": {
+        "value": 7457000000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 8331000000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 5993000000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 112305000000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 7327000000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  },
+  "ACN": {
+    "company": "Accenture",
+    "fiscal_year": 2026,
+    "fiscal_year_end": "2026-08-31",
+    "filed": "2026-10-16",
+    "metrics": {
+      "revenue": {
+        "value": 74183445000,
+        "tag": "us-gaap:Revenues",
+        "note": null
+      },
+      "net_income": {
+        "value": 8367056000,
+        "tag": "us-gaap:NetIncomeLoss",
+        "note": null
+      },
+      "operating_income": {
+        "value": 11405960000,
+        "tag": "us-gaap:OperatingIncomeLoss",
+        "note": null
+      },
+      "rd_expense": {
+        "value": 1011258000,
+        "tag": "us-gaap:ResearchAndDevelopmentExpense",
+        "note": null
+      },
+      "total_assets": {
+        "value": 73597792000,
+        "tag": "us-gaap:Assets",
+        "note": null
+      },
+      "cash": {
+        "value": 12831471000,
+        "tag": "us-gaap:CashAndCashEquivalentsAtCarryingValue",
+        "note": null
+      }
+    }
+  }
+}

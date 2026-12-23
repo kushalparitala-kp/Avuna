@@ -1,6 +1,9 @@
 """
 query.py — retrieves relevant chunks from Pinecone and answers questions via Groq.
 
+Ranking questions ("Which company has the most revenue?") are answered from the
+table in facts/financials.json, with no LLM call. Everything else uses retrieval.
+
 How retrieval works:
     1. Figure out which companies the question is about. First we look for
        company names or tickers in the question itself ("Apple", "MSFT").
@@ -26,6 +29,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 import config
 from src.ingestion.fetcher import COMPANIES
+from src.ingestion.financials import load_facts
 
 from llama_index.core import Settings, PromptTemplate
 from llama_index.core.response_synthesizers import get_response_synthesizer
@@ -74,6 +78,32 @@ NOT_TICKERS = re.compile(
     r"|\bCRM (?:software|systems?)\b"
 )
 
+# Router: words that mean "compare companies", and the metrics we have figures for
+LOW_WORDS = {"lowest", "least", "smallest", "fewest", "less", "lower", "smaller"}
+RANK_WORDS = LOW_WORDS | {
+    "highest", "most", "largest", "biggest", "greatest", "top", "rank", "ranked", "ranking",
+    "more", "higher", "larger", "bigger", "greater", "compare",
+}
+# metric in financials.json -> (name to show, words to look for)
+METRICS = {
+    "rd_expense": ("R&D expense", r"\br ?& ?d\b|\bresearch (?:and|&) development\b"),
+    "operating_income": ("operating income", r"\boperating (?:income|profits?)\b"),
+    "net_income": ("net income", r"\bnet (?:income|profits?|earnings)\b|\bprofits?\b|\bprofitable\b"),
+    "total_assets": ("total assets", r"\b(?:total )?assets\b"),
+    "cash": ("cash and cash equivalents", r"\bcash(?: and cash equivalents)?\b"),
+    "revenue": ("revenue", r"\b(?:net )?(?:revenues?|sales)\b"),
+}
+# Harmless words. Any word NOT known here (like "cloud", "growth" or "risks") means the
+# question needs more than the table, so it goes to text search instead.
+FILLER_WORDS = set("""
+    a all among amount an and annual are balance between big by companies company did do does
+    each earn earned earns expense expenses firm firms fiscal five for from generate generated
+    generates give had has have held hold holdings holds how in invest invested invests is it its
+    last latest list made make makes me much of on or order please report reported reports s
+    selected show spend spending spends spent ten than that the their them these three to total
+    us versus vs was were what which who whose with year years mobil chase
+""".split())
+
 # The instructions given to the LLM along with the retrieved chunks.
 QA_PROMPT = PromptTemplate(
     "You are a financial analyst answering questions from SEC filing excerpts.\n"
@@ -118,6 +148,86 @@ def _choose_tickers(question: str, tickers: list[str] | None) -> list[str]:
     return named if named else allowed
 
 
+def find_ranking_metric(question: str) -> str | None:
+    """Return the metric to rank by, or None if this isn't a simple ranking question."""
+    # Take out company names and tickers, so "Salesforce" isn't read as "sales"
+    text = question
+    for ticker in COMPANIES:
+        text = re.sub(rf"\b{ticker}\b", " ", text)
+    text = text.lower().replace("most recent", "latest")
+    for name in sorted([*COMPANIES.values(), *ALIASES], key=len, reverse=True):
+        text = re.sub(rf"\b{re.escape(name.lower())}\b", " ", text)
+
+    metrics = []
+    for metric, (_, pattern) in METRICS.items():
+        text, hits = re.subn(pattern, " ", text)
+        if hits:
+            metrics.append(metric)
+
+    words = set(re.findall(r"[a-z]+", text))
+    only_known_words = words <= RANK_WORDS | FILLER_WORDS
+    if len(metrics) == 1 and words & RANK_WORDS and only_known_words:
+        return metrics[0]
+    return None
+
+
+def answer_ranking(question: str, tickers: list[str] | None = None) -> dict | None:
+    """Answer a ranking question from the table, or return None to use text search."""
+    metric = find_ranking_metric(question)
+    targets = _choose_tickers(question, tickers)
+    facts = load_facts()
+    if metric is None or len(targets) < 2 or not facts:
+        return None
+
+    label = METRICS[metric][0]
+    rows, missing = [], []
+    for ticker in targets:
+        row = facts.get(ticker)
+        if row and row["metrics"][metric]["value"] is not None:
+            rows.append((ticker, row, row["metrics"][metric]))
+        else:
+            missing.append(f"{COMPANIES[ticker]} ({ticker})")
+    if not rows:
+        return None
+
+    words = question.lower().replace("most recent", "latest")
+    for word, digit in (("three", "3"), ("five", "5"), ("ten", "10")):
+        words = re.sub(rf"\b{word}\b", digit, words)  # "top three" -> "top 3"
+    lowest_first = bool(LOW_WORDS & set(re.findall(r"[a-z]+", words)))
+    rows.sort(key=lambda r: r[2]["value"], reverse=not lowest_first)
+
+    # "top 3" -> 3 rows. Otherwise 5, or everything for "rank ..." or a few companies
+    asked = re.search(r"\b(?:top|lowest|highest|largest|biggest|smallest) (\d{1,2})\b", words)
+    if asked:
+        limit = max(1, int(asked.group(1)))
+    else:
+        limit = len(rows) if re.search(r"\brank", words) else 5
+    shown = rows[:limit]
+
+    sources = []
+    for ticker, row, item in shown:
+        text = (f"{row['company']} ({ticker}): ${item['value'] / 1e6:,.0f} million, "
+                f"fiscal year {row['fiscal_year']} (ended {row['fiscal_year_end']})")
+        if item["note"]:
+            text += f" - {item['note']}"
+        sources.append({"text": text, "ticker": ticker, "company": row["company"],
+                        "form": "10-K", "date": row["filed"], "score": None})
+
+    top = shown[0][1]["company"]
+    order = "lowest" if lowest_first else "highest"
+    lines = [f"**{top}** has the {order} {label} of the {len(rows)} companies with data.", ""]
+    lines += [f"{i}. {s['text']}" for i, s in enumerate(sources, 1)]
+    if missing:
+        lines += ["", f"No {label} figure in the table for: {', '.join(missing)}."]
+    if metric == "cash":
+        lines += ["", "Cash here leaves out short-term investments such as Treasury bills."]
+    if re.search(r"\b(?:19|20)\d\d\b", question):
+        lines += ["", "Note: the table only has each company's latest fiscal year, "
+                      "so these figures may not be for the year you asked about."]
+    lines += ["", "Figures are from each company's latest 10-K. Fiscal years end on different dates."]
+    return {"answer": "\n".join(lines), "sources": sources}
+
+
 def _chunks_per_company(n_companies: int, top_k: int) -> int:
     """More companies -> fewer chunks each, so the LLM prompt stays a reasonable size."""
     if n_companies == 1:
@@ -141,6 +251,11 @@ def query(question: str, tickers: list[str] | None = None, top_k: int = 5) -> di
         answer   — the LLM's answer as a string
         sources  — list of source chunks used, each with text + metadata
     """
+    # Router: simple ranking questions come straight from the table
+    ranking = answer_ranking(question, tickers)
+    if ranking:
+        return ranking
+
     vector_store = PineconeVectorStore(pinecone_index=config.pc.Index(INDEX_NAME))
 
     targets = _choose_tickers(question, tickers)

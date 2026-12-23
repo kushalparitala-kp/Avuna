@@ -27,7 +27,9 @@ Avuna closes that gap. Built entirely on free, public SEC EDGAR data — the sam
 
 SEC EDGAR API → Document Chunking → Embeddings → Pinecone
 ↓
-User Query → Retrieval → Groq LLM → Grounded Answer
+User Query → Router → Retrieval → Groq LLM → Grounded Answer
+↓
+Ranking question → Financials table → Exact figures
 
 1. **Ingest** — Pull 10-K filings directly from SEC EDGAR via edgartools
 2. **Chunk** — Split documents into semantically meaningful segments
@@ -35,14 +37,16 @@ User Query → Retrieval → Groq LLM → Grounded Answer
 4. **Retrieve** — Find the most relevant chunks for any query
 5. **Generate** — Groq LLM produces an answer grounded in retrieved context
 
+**Ranking router:** simple ranking questions, like *"Which company has the most revenue?"*, skip text search and the LLM. They are answered from `facts/financials.json`: revenue, net income, operating income, R&D expense, total assets and cash for each company's latest fiscal year, taken from the XBRL data in its 10-K. Missing figures are listed as missing, never estimated.
+
 ---
 
 ## Data
 
 All data sourced directly from SEC EDGAR — free, public, and legally accessible. No scraping. No paywalls.
 
-**Coverage:** Top 10 S&P 500 companies by market cap
-**Companies:** Apple, Microsoft, NVIDIA, Amazon, Alphabet, Meta, Tesla, Broadcom, JPMorgan, UnitedHealth
+**Coverage:** 25 large S&P 500 companies
+**Companies:** Apple, Microsoft, NVIDIA, Amazon, Alphabet, Meta, Tesla, Broadcom, JPMorgan, UnitedHealth, Berkshire Hathaway, Eli Lilly, ExxonMobil, Visa, Johnson & Johnson, Mastercard, Procter & Gamble, Home Depot, Costco, AbbVie, Walmart, Bank of America, Netflix, Salesforce, Accenture
 **Filing types:** 10-K (annual)
 
 ---
@@ -61,10 +65,35 @@ All data sourced directly from SEC EDGAR — free, public, and legally accessibl
 
 ---
 
+## Commands
+
+Run these from the project folder with the virtual environment active:
+
+| Command | What it does |
+|---------|--------------|
+| `streamlit run app/main.py` | Start the app |
+| `python -m src.ingestion.sync --dry-run` | Show which companies have a newer 10-K, without changing anything |
+| `python -m src.ingestion.sync` | Load any newer 10-Ks into Pinecone and update their financials |
+| `python -m src.ingestion.sync --verify` | Check that every company's chunk count is complete |
+| `python -m src.ingestion.sync --facts` | Rebuild `facts/financials.json` for all companies |
+| `python eval.py` | Measure retrieval and ranking accuracy |
+
+---
+
+## Evaluation
+
+Results from `eval.py` on December 22, 2026:
+
+- **Retrieval hit rate:** 20/22 (91%). A hit means a retrieved chunk from the right company contains the expected phrase.
+- **Ranking questions:** 3/3 put the right company first, checked against `facts/financials.json`.
+
+---
+
 ## Project Status
 
-✅ Ingestion pipeline — all 10 companies, 1,684 vectors in Pinecone
+✅ Ingestion pipeline — 25 companies, 5,778 vectors in Pinecone
 ✅ Retrieval pipeline — cross-company querying with source citations
+✅ Ranking router — exact figures from SEC XBRL data
 ✅ Streamlit UI — company selector, question input, grounded answers
 🚧 Deployment — coming soon
 🚧 10-Q quarterly filings — coming soon

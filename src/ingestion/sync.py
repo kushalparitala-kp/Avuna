@@ -9,6 +9,7 @@ For each company:
 Run (from the repo root, with the venv active):
     python -m src.ingestion.sync --dry-run   # report only, changes nothing
     python -m src.ingestion.sync --verify    # report only, and also check chunk counts (slower)
+    python -m src.ingestion.sync --facts     # rebuild facts/financials.json for every company
     python -m src.ingestion.sync             # do it for real
 """
 
@@ -19,6 +20,7 @@ from collections import Counter
 import config
 from src.ingestion.fetcher import COMPANIES, fetch_filing, latest_filing
 from src.ingestion.chunker import filing_to_nodes
+from src.ingestion.financials import load_facts, refresh_facts
 from src.ingestion.indexer import DIMENSION, INDEX_NAME, get_or_create_index, ingest_nodes
 
 
@@ -84,7 +86,19 @@ def wait_for_count(index, ticker: str, date: str, expected: int) -> None:
     raise RuntimeError(f"{ticker} {date}: found {found} chunks, expected {expected}")
 
 
+def rebuild_facts() -> int:
+    """Rebuild the financial figures for every company (doesn't touch Pinecone)."""
+    errors = refresh_facts(list(COMPANIES))
+    print(f"Financials saved for {len(COMPANIES) - len(errors)} of {len(COMPANIES)} companies")
+    for ticker, error in errors.items():
+        print(f"{ticker} FAILED: {error}")
+    return 1 if errors else 0
+
+
 def main() -> int:
+    if "--facts" in sys.argv:
+        return rebuild_facts()
+
     verify = "--verify" in sys.argv
     dry_run = verify or "--dry-run" in sys.argv  # verify never changes anything either
     # A dry run must change nothing, so it never creates a missing index
@@ -112,6 +126,16 @@ def main() -> int:
             if action in ("ingest", "update") and not dry_run:
                 chunks = replace_filing(index, ticker, dates, latest)
                 action += " (done)"
+
+            # Keep the financial figures on the same filing as the text
+            if load_facts().get(ticker, {}).get("filed") != latest:
+                if dry_run:
+                    action += ", facts outdated"
+                else:
+                    errors = refresh_facts([ticker])
+                    if errors:
+                        raise RuntimeError(f"text is synced, but facts failed: {errors[ticker]}")
+                    action += ", facts updated"
         except Exception as e:
             # Keep going with the other companies, but report the failure
             action = f"FAILED: {e}"

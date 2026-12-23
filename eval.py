@@ -13,7 +13,8 @@ Run (from the repo root, with the venv active):
 
 import re
 import sys
-from src.retrieval.query import query, detect_tickers, _choose_tickers, _chunks_per_company, INDEX_NAME
+from src.ingestion.financials import load_facts
+from src.retrieval.query import answer_ranking, query, detect_tickers, _choose_tickers, _chunks_per_company, INDEX_NAME
 import config
 from llama_index.core.vector_stores.types import MetadataFilters, MetadataFilter, VectorStoreQuery
 from llama_index.vector_stores.pinecone import PineconeVectorStore
@@ -38,6 +39,13 @@ CASES = [
     ("How does Costco describe its membership program?", {"COST": "membership fee"}),
     ("What does ExxonMobil say about its Upstream business?", {"XOM": "upstream"}),
     ("What drives Visa's payments volume?", {"V": "payments volume"}),
+]
+
+# (question, metric in facts/financials.json). The right answer is worked out from the table.
+RANKING_CASES = [
+    ("Which company has the highest R&D spending?", "rd_expense"),
+    ("Which company has the most revenue?", "revenue"),
+    ("Which company has the most cash?", "cash"),
 ]
 
 
@@ -81,6 +89,19 @@ def main():
 
     print("-" * 60)
     print(f"Retrieval hit rate: {hits}/{checks} = {hits / checks:.0%}")
+
+    # Ranking questions don't use retrieval, so they get their own score
+    print()
+    facts = load_facts()
+    ranking_hits = 0
+    for question, metric in RANKING_CASES:
+        values = {t: row["metrics"][metric]["value"] for t, row in facts.items()}
+        expected = max((t for t in values if values[t] is not None), key=values.get)
+        result = answer_ranking(question)  # None means the router missed the question
+        first = result["sources"][0]["ticker"] if result else None
+        ranking_hits += first == expected
+        print(f"[{'HIT ' if first == expected else 'MISS'}] {expected:5} came first  <- {question}")
+    print(f"Ranking questions: {ranking_hits}/{len(RANKING_CASES)}")
 
 
 if __name__ == "__main__":

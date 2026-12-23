@@ -95,7 +95,8 @@ if ask_clicked:
         # ── Answer ────────────────────────────────────────────────────────────
         st.divider()
         st.subheader("Answer")
-        st.write(result["answer"])
+        # Streamlit reads text between two $ signs as a maths formula, so escape them
+        st.write(result["answer"].replace("$", "\\$"))
 
         # ── Sources ───────────────────────────────────────────────────────────
         st.divider()
@@ -106,6 +107,6 @@ if ask_clicked:
                     f"**{i}. {s['company']} ({s['ticker']}) — {s['form']} filed {s['date']}** "
                     f"— relevance: {score_pct}"
                 )
-                st.caption(s["text"] + "...")
+                st.caption(s["text"].replace("$", "\\$") + "...")
                 if i < len(result["sources"]):
                     st.divider()
