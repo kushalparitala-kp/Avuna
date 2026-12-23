@@ -84,7 +84,7 @@ Run these from the project folder with the virtual environment active:
 
 Results from `eval.py` on December 22, 2026:
 
-- **Retrieval hit rate:** 20/22 (91%). A hit means a retrieved chunk from the right company contains the expected phrase.
+- **Retrieval hit rate:** 22/22 (100%). A hit means a retrieved chunk from the right company contains the expected phrase. It was 20/22 until two test cases that didn't match the filings' wording were corrected; the search itself didn't change.
 - **Ranking questions:** 3/3 put the right company first, checked against `facts/financials.json`.
 
 ---
