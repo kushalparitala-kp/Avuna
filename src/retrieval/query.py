@@ -1,53 +1,106 @@
 """
 query.py — retrieves relevant chunks from Pinecone and answers questions via Groq.
 
+How retrieval works:
+    1. Figure out which companies the question is about. First we look for
+       company names or tickers in the question itself ("Apple", "MSFT").
+       If none are named, we use the companies selected in the sidebar.
+    2. Search Pinecone SEPARATELY for each of those companies, so every
+       company gets its own slots. (One shared search let a single company
+       take all the slots, which broke comparison questions.)
+    3. Merge all the chunks and make ONE LLM call to write the answer.
+
 Usage:
     from src.retrieval.query import query
-    result = query("What was Apple's revenue in 2025?", tickers=["AAPL"])
+    result = query("Compare Apple and Microsoft's AI spending")
     print(result["answer"])
     print(result["sources"])
 """
 
+import re
 import sys
 import os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
 import config
+from src.ingestion.fetcher import COMPANIES
 
-from llama_index.core import VectorStoreIndex, Settings
-from llama_index.vector_stores.pinecone import PineconeVectorStore
+from llama_index.core import Settings, PromptTemplate
+from llama_index.core.response_synthesizers import get_response_synthesizer
+from llama_index.core.schema import NodeWithScore
 from llama_index.core.vector_stores.types import (
     MetadataFilters,
     MetadataFilter,
-    FilterCondition,
+    VectorStoreQuery,
 )
+from llama_index.vector_stores.pinecone import PineconeVectorStore
 
 Settings.llm = config.llm
 Settings.embed_model = config.embed_model
 
 INDEX_NAME = "avuna"
 
+# Extra names people use for a company, beyond the name in COMPANIES.
+# Keys are lowercase words to look for; values are tickers.
+ALIASES = {
+    "google": "GOOGL",
+    "facebook": "META",
+    "jp morgan": "JPM",
+    "jpmorgan chase": "JPM",
+    "unitedhealthcare": "UNH",
+    "united health": "UNH",
+}
 
-def _build_query_engine(tickers: list[str] | None, top_k: int):
-    """Connect to Pinecone and return a query engine, optionally filtered by ticker."""
-    pinecone_index = config.pc.Index(INDEX_NAME)
-    vector_store = PineconeVectorStore(pinecone_index=pinecone_index)
-    index = VectorStoreIndex.from_vector_store(vector_store)
+# The instructions given to the LLM along with the retrieved chunks.
+QA_PROMPT = PromptTemplate(
+    "You are a financial analyst answering questions from SEC filing excerpts.\n"
+    "Each excerpt is labeled with the company, ticker, form and filing date.\n"
+    "---------------------\n"
+    "{context_str}\n"
+    "---------------------\n"
+    "Answer the question using ONLY the excerpts above. When the question "
+    "involves several companies, cover each one by name. If the excerpts do "
+    "not contain the information for a company, say so plainly instead of "
+    "guessing. Quote exact figures when they appear.\n"
+    "Question: {query_str}\n"
+    "Answer: "
+)
 
-    if tickers:
-        # Filter to only the requested companies (OR across tickers)
-        filters = MetadataFilters(
-            filters=[MetadataFilter(key="ticker", value=t) for t in tickers],
-            condition=FilterCondition.OR,
-        )
-        return index.as_query_engine(
-            llm=config.llm,
-            similarity_top_k=top_k,
-            filters=filters,
-        )
 
-    # No filter — search across all companies
-    return index.as_query_engine(llm=config.llm, similarity_top_k=top_k)
+def detect_tickers(question: str) -> list[str]:
+    """Return the tickers whose company name, alias or ticker appear in the question."""
+    lowered = question.lower()
+    found = []
+
+    for ticker, name in COMPANIES.items():
+        # \b = word boundary, so "meta" doesn't match inside "metadata"
+        name_hit = re.search(rf"\b{re.escape(name.lower())}\b", lowered)
+        # Tickers must be typed in capitals ("AAPL"), so normal words don't match
+        ticker_hit = re.search(rf"\b{ticker}\b", question)
+        if name_hit or ticker_hit:
+            found.append(ticker)
+
+    for alias, ticker in ALIASES.items():
+        if ticker not in found and re.search(rf"\b{re.escape(alias)}\b", lowered):
+            found.append(ticker)
+
+    return found
+
+
+def _choose_tickers(question: str, tickers: list[str] | None) -> list[str]:
+    """Decide which companies to search: named ones first, else the sidebar selection."""
+    allowed = tickers if tickers else list(COMPANIES)
+    named = [t for t in detect_tickers(question) if t in allowed]
+    return named if named else allowed
+
+
+def _chunks_per_company(n_companies: int, top_k: int) -> int:
+    """More companies -> fewer chunks each, so the LLM prompt stays a reasonable size."""
+    if n_companies == 1:
+        return top_k
+    if n_companies <= 4:
+        return 4
+    return 2
 
 
 def query(question: str, tickers: list[str] | None = None, top_k: int = 5) -> dict:
@@ -56,27 +109,50 @@ def query(question: str, tickers: list[str] | None = None, top_k: int = 5) -> di
 
     Args:
         question — the natural language question to answer
-        tickers  — list of ticker symbols to search (e.g. ["AAPL", "MSFT"]).
-                   Pass None to search across all ingested companies.
-        top_k    — number of chunks to retrieve from Pinecone (default 5)
+        tickers  — companies allowed by the sidebar (e.g. ["AAPL", "MSFT"]).
+                   None means all companies.
+        top_k    — chunks to retrieve when only one company is searched
 
     Returns a dict with:
         answer   — the LLM's answer as a string
         sources  — list of source chunks used, each with text + metadata
     """
-    engine = _build_query_engine(tickers, top_k)
-    response = engine.query(question)
+    vector_store = PineconeVectorStore(pinecone_index=config.pc.Index(INDEX_NAME))
+
+    targets = _choose_tickers(question, tickers)
+    per_company = _chunks_per_company(len(targets), top_k)
+
+    # Embed the question once and reuse it for every company's search
+    question_embedding = config.embed_model.get_query_embedding(question)
+
+    nodes: list[NodeWithScore] = []
+    for ticker in targets:
+        result = vector_store.query(
+            VectorStoreQuery(
+                query_embedding=question_embedding,
+                similarity_top_k=per_company,
+                filters=MetadataFilters(filters=[MetadataFilter(key="ticker", value=ticker)]),
+            )
+        )
+        for node, score in zip(result.nodes, result.similarities or []):
+            nodes.append(NodeWithScore(node=node, score=score))
+
+    if not nodes:
+        return {"answer": "No matching filing text was found for those companies.", "sources": []}
+
+    synthesizer = get_response_synthesizer(llm=config.llm, text_qa_template=QA_PROMPT)
+    response = synthesizer.synthesize(question, nodes=nodes)
 
     sources = [
         {
-            "text": node.text[:300],  # first 300 chars of each source chunk
-            "ticker": node.metadata.get("ticker"),
-            "company": node.metadata.get("company"),
-            "form": node.metadata.get("form"),
-            "date": node.metadata.get("date"),
-            "score": round(node.score, 3) if node.score else None,
+            "text": n.node.get_content()[:300],  # first 300 chars of each source chunk
+            "ticker": n.node.metadata.get("ticker"),
+            "company": n.node.metadata.get("company"),
+            "form": n.node.metadata.get("form"),
+            "date": n.node.metadata.get("date"),
+            "score": round(n.score, 3) if n.score else None,
         }
-        for node in response.source_nodes
+        for n in nodes
     ]
 
     return {

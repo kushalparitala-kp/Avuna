@@ -1,0 +1,121 @@
+"""
+sync.py — keeps Pinecone up to date with each company's latest original 10-K.
+
+For each company:
+    not indexed             -> ingest it
+    newer filing available  -> ingest the new one, THEN delete the old vectors
+    up to date              -> skip
+
+Run (from the repo root, with the venv active):
+    python -m src.ingestion.sync --dry-run   # report only, changes nothing
+    python -m src.ingestion.sync             # do it for real
+"""
+
+import sys
+import time
+from collections import Counter
+
+import config
+from src.ingestion.fetcher import COMPANIES, fetch_filing, latest_filing
+from src.ingestion.chunker import filing_to_nodes
+from src.ingestion.indexer import DIMENSION, INDEX_NAME, get_or_create_index, ingest_nodes
+
+
+def find_ids(index, filters: dict) -> list[str]:
+    """Return the ids of all vectors matching a metadata filter."""
+    # Pinecone needs a query vector even though we only care about the filter.
+    # 10,000 is the most it returns at once; one filing is only a few hundred chunks.
+    result = index.query(vector=[0.01] * DIMENSION, top_k=10000, filter=filters)
+    return [match.id for match in result.matches]
+
+
+def indexed_dates(index, ticker: str) -> Counter:
+    """Return {filing date: number of chunks} currently stored for a ticker."""
+    ids = find_ids(index, {"ticker": ticker})
+    dates = Counter()
+    for i in range(0, len(ids), 100):  # fetch in batches of 100 to keep requests small
+        for vector in index.fetch(ids=ids[i:i + 100]).vectors.values():
+            dates[vector.metadata["date"]] += 1
+    return dates
+
+
+def choose_action(dates: Counter, latest: str) -> str:
+    """Decide what to do. Dates look like "2026-01-29", so they compare correctly as text."""
+    if not dates:
+        return "ingest"
+    if max(dates) > latest:
+        return "check"  # indexed filing is newer than SEC's latest original: a human should look
+    if min(dates) < latest:
+        return "update"
+    return "skip"
+
+
+def replace_filing(index, ticker: str, dates: Counter, latest: str) -> int:
+    """Ingest the latest filing, then delete the older ones. Returns the new chunk count."""
+    filing = fetch_filing(ticker)
+    if filing["date"] != latest:
+        raise RuntimeError(f"expected filing dated {latest}, got {filing['date']}")
+    nodes = filing_to_nodes(filing)
+
+    # If an earlier run was interrupted, clear its partial copy so chunks aren't doubled
+    if latest in dates:
+        index.delete(filter={"ticker": ticker, "date": latest})
+        wait_for_count(index, ticker, latest, 0)
+
+    ingest_nodes(nodes)
+    # Only delete the old filing once every new chunk is really there
+    wait_for_count(index, ticker, latest, len(nodes))
+
+    for old_date in dates:
+        if old_date != latest:
+            index.delete(filter={"ticker": ticker, "date": old_date})
+            wait_for_count(index, ticker, old_date, 0)
+    return len(nodes)
+
+
+def wait_for_count(index, ticker: str, date: str, expected: int) -> None:
+    """Pinecone takes a few seconds to show changes, so check until the count is right."""
+    for _ in range(30):
+        found = len(find_ids(index, {"ticker": ticker, "date": date}))
+        if found == expected:
+            return
+        time.sleep(2)
+    raise RuntimeError(f"{ticker} {date}: found {found} chunks, expected {expected}")
+
+
+def main() -> int:
+    dry_run = "--dry-run" in sys.argv
+    # A dry run must change nothing, so it never creates a missing index
+    index = config.pc.Index(INDEX_NAME) if dry_run else get_or_create_index()
+
+    rows = []
+    failed = False
+    for ticker in COMPANIES:
+        indexed = latest = "-"
+        chunks = 0
+        try:
+            dates = indexed_dates(index, ticker)
+            indexed = ", ".join(sorted(dates)) or "-"
+            chunks = sum(dates.values())
+            latest = str(latest_filing(ticker).filing_date)
+            action = choose_action(dates, latest)
+            if action in ("ingest", "update") and not dry_run:
+                chunks = replace_filing(index, ticker, dates, latest)
+                action += " (done)"
+        except Exception as e:
+            # Keep going with the other companies, but report the failure
+            action = f"FAILED: {e}"
+            failed = True
+        rows.append((ticker, indexed, latest, action, chunks))
+
+    print("\nDRY RUN - nothing was changed" if dry_run else "\nSync finished")
+    # "Indexed" is the date found at the start; "Chunks" is the count at the end
+    print(f"{'Ticker':<8}{'Indexed':<14}{'Latest':<14}{'Chunks':>6}  Action")
+    print("-" * 58)
+    for ticker, indexed, latest, action, chunks in rows:
+        print(f"{ticker:<8}{indexed:<14}{latest:<14}{chunks:>6}  {action}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

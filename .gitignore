@@ -31,3 +31,6 @@ Thumbs.db
 
 # Jupyter notebooks (if used for exploration)
 .ipynb_checkpoints/
+
+# Local eval output
+eval_output.txt

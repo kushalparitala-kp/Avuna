@@ -31,6 +31,23 @@ COMPANIES = {
 }
 
 
+def latest_filing(ticker: str, form: str = "10-K"):
+    """Find the latest original filing (no amendments) without downloading its text."""
+    if ticker not in COMPANIES:
+        raise ValueError(f"{ticker} is not in the supported company list: {list(COMPANIES.keys())}")
+
+    company = Company(ticker)
+    # amendments=False skips 10-K/A filings, which often hold only part of the report
+    filings = company.get_filings(form=form, amendments=False)
+    filing = filings.latest(1)
+
+    # Safety check: stop if nothing came back or it isn't exactly the form we asked for
+    if filing is None or filing.form != form:
+        raise ValueError(f"{ticker}: expected form {form}, got {filing.form if filing else 'nothing'}")
+
+    return filing
+
+
 def fetch_filing(ticker: str, form: str = "10-K") -> dict:
     """
     Fetch the latest filing of a given form type for a ticker.
@@ -42,12 +59,7 @@ def fetch_filing(ticker: str, form: str = "10-K") -> dict:
         date        — filing date as a string, e.g. "2024-11-01"
         text        — full plain text of the filing
     """
-    if ticker not in COMPANIES:
-        raise ValueError(f"{ticker} is not in the supported company list: {list(COMPANIES.keys())}")
-
-    company = Company(ticker)
-    filings = company.get_filings(form=form)
-    filing = filings.latest(1)
+    filing = latest_filing(ticker, form)
 
     text = filing.text()
     date = str(filing.filing_date)
