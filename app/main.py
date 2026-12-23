@@ -53,7 +53,7 @@ with st.sidebar:
         st.checkbox(f"{name} ({ticker})", key=f"cb_{ticker}")
 
     st.divider()
-    st.caption("Data: SEC EDGAR 10-K filings\nLLM: Groq llama-3.3-70b\nEmbeddings: all-MiniLM-L6-v2")
+    st.caption("Data: SEC EDGAR 10-K filings\nLLM: Groq GPT-OSS 120B\nEmbeddings: all-MiniLM-L6-v2")
 
 # ── Main area ─────────────────────────────────────────────────────────────────
 st.header("Ask a question about SEC filings")

@@ -8,6 +8,8 @@ How retrieval works:
     2. Search Pinecone SEPARATELY for each of those companies, so every
        company gets its own slots. (One shared search let a single company
        take all the slots, which broke comparison questions.)
+       Exception: if no company is named and more than 6 are selected, do
+       one shared search instead, so the prompt fits Groq's usage limits.
     3. Merge all the chunks and make ONE LLM call to write the answer.
 
 Usage:
@@ -31,6 +33,7 @@ from llama_index.core.schema import NodeWithScore
 from llama_index.core.vector_stores.types import (
     MetadataFilters,
     MetadataFilter,
+    FilterOperator,
     VectorStoreQuery,
 )
 from llama_index.vector_stores.pinecone import PineconeVectorStore
@@ -39,6 +42,10 @@ Settings.llm = config.llm
 Settings.embed_model = config.embed_model
 
 INDEX_NAME = "avuna"
+
+# With no company named and more companies than this selected, do one shared search
+MAX_SEPARATE_SEARCHES = 6
+SHARED_TOP_K = 10  # total chunks for that shared search
 
 # Extra names people use for a company, beyond the name in COMPANIES.
 # Keys are lowercase words to look for; values are tickers.
@@ -142,13 +149,23 @@ def query(question: str, tickers: list[str] | None = None, top_k: int = 5) -> di
     # Embed the question once and reuse it for every company's search
     question_embedding = config.embed_model.get_query_embedding(question)
 
+    # Each entry is (companies to search together, how many chunks to get)
+    company_named = any(t in targets for t in detect_tickers(question))
+    if not company_named and len(targets) > MAX_SEPARATE_SEARCHES:
+        searches = [(targets, SHARED_TOP_K)]
+    else:
+        searches = [([t], per_company) for t in targets]
+
     nodes: list[NodeWithScore] = []
-    for ticker in targets:
+    for group, n_chunks in searches:
         result = vector_store.query(
             VectorStoreQuery(
                 query_embedding=question_embedding,
-                similarity_top_k=per_company,
-                filters=MetadataFilters(filters=[MetadataFilter(key="ticker", value=ticker)]),
+                similarity_top_k=n_chunks,
+                # IN = the chunk's ticker is any one of the companies in this group
+                filters=MetadataFilters(filters=[
+                    MetadataFilter(key="ticker", value=group, operator=FilterOperator.IN)
+                ]),
             )
         )
         for node, score in zip(result.nodes, result.similarities or []):

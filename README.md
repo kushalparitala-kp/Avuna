@@ -55,7 +55,7 @@ All data sourced directly from SEC EDGAR — free, public, and legally accessibl
 | Vector DB | Pinecone serverless |
 | Embeddings | Sentence Transformers (all-MiniLM-L6-v2) |
 | Orchestration | LlamaIndex |
-| LLM | Groq (llama-3.3-70b-versatile) |
+| LLM | Groq (GPT-OSS 120B) |
 | UI | Streamlit |
 | Language | Python |
 

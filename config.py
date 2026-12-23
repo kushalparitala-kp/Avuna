@@ -35,7 +35,9 @@ pc = Pinecone(api_key=PINECONE_API_KEY)
 from llama_index.llms.groq import Groq
 
 GROQ_API_KEY = os.environ["GROQ_API_KEY"]
-llm = Groq(model="llama-3.3-70b-versatile", api_key=GROQ_API_KEY)
+# context_window = how many tokens the model can read at once. Without it LlamaIndex
+# assumes only 3,900 and splits one question into several LLM calls.
+llm = Groq(model="openai/gpt-oss-120b", api_key=GROQ_API_KEY, context_window=131072)
 
 # ── EMBEDDING MODEL ───────────────────────────────────────────────────────────
 # all-MiniLM-L6-v2 is a small, fast model that runs locally (no API needed).

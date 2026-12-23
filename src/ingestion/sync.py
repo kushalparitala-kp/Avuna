@@ -8,6 +8,7 @@ For each company:
 
 Run (from the repo root, with the venv active):
     python -m src.ingestion.sync --dry-run   # report only, changes nothing
+    python -m src.ingestion.sync --verify    # report only, and also check chunk counts (slower)
     python -m src.ingestion.sync             # do it for real
 """
 
@@ -84,7 +85,8 @@ def wait_for_count(index, ticker: str, date: str, expected: int) -> None:
 
 
 def main() -> int:
-    dry_run = "--dry-run" in sys.argv
+    verify = "--verify" in sys.argv
+    dry_run = verify or "--dry-run" in sys.argv  # verify never changes anything either
     # A dry run must change nothing, so it never creates a missing index
     index = config.pc.Index(INDEX_NAME) if dry_run else get_or_create_index()
 
@@ -93,12 +95,20 @@ def main() -> int:
     for ticker in COMPANIES:
         indexed = latest = "-"
         chunks = 0
+        expected = "-"
         try:
             dates = indexed_dates(index, ticker)
             indexed = ", ".join(sorted(dates)) or "-"
             chunks = sum(dates.values())
             latest = str(latest_filing(ticker).filing_date)
             action = choose_action(dates, latest)
+            if verify:
+                # Download and chunk the filing (no embedding) to see how many chunks it makes
+                expected = len(filing_to_nodes(fetch_filing(ticker)))
+                if action == "skip":
+                    action = "ok" if chunks == expected else "MISMATCH"
+                if action != "ok":
+                    failed = True
             if action in ("ingest", "update") and not dry_run:
                 chunks = replace_filing(index, ticker, dates, latest)
                 action += " (done)"
@@ -106,14 +116,15 @@ def main() -> int:
             # Keep going with the other companies, but report the failure
             action = f"FAILED: {e}"
             failed = True
-        rows.append((ticker, indexed, latest, action, chunks))
+        rows.append((ticker, indexed, latest, action, chunks, expected))
 
-    print("\nDRY RUN - nothing was changed" if dry_run else "\nSync finished")
+    title = "VERIFY" if verify else "DRY RUN"
+    print(f"\n{title} - nothing was changed" if dry_run else "\nSync finished")
     # "Indexed" is the date found at the start; "Chunks" is the count at the end
-    print(f"{'Ticker':<8}{'Indexed':<14}{'Latest':<14}{'Chunks':>6}  Action")
-    print("-" * 58)
-    for ticker, indexed, latest, action, chunks in rows:
-        print(f"{ticker:<8}{indexed:<14}{latest:<14}{chunks:>6}  {action}")
+    print(f"{'Ticker':<8}{'Indexed':<14}{'Latest':<14}{'Chunks':>6}{'Expected':>10}  Action")
+    print("-" * 68)
+    for ticker, indexed, latest, action, chunks, expected in rows:
+        print(f"{ticker:<8}{indexed:<14}{latest:<14}{chunks:>6}{expected:>10}  {action}")
     return 1 if failed else 0
 
 
