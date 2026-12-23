@@ -81,6 +81,11 @@ Run these from the project folder with the virtual environment active:
 | `python eval.py` | Measure retrieval and ranking accuracy |
 | `python eval.py --hard` | Grade the answers to 10 harder questions (makes 10 Groq calls, takes a few minutes) |
 
+**Automatic jobs (GitHub Actions):**
+
+- **Weekly sync** (Mondays, 10:00 UTC) loads any newer 10-Ks, verifies the chunk counts and commits `facts/financials.json` if it changed. It needs the repo secrets `PINECONE_API_KEY` and `EDGAR_IDENTITY`.
+- **Keep app awake** (every 6 hours) opens the live app in a headless browser, because Streamlit puts apps to sleep after 12 hours without visitors.
+
 ---
 
 ## Evaluation
