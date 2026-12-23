@@ -34,6 +34,10 @@ CASES = [
     ("How did Microsoft and Apple compare in AI investment?", {"MSFT": "AI", "AAPL": "AI"}),
     ("Compare NVIDIA and Broadcom on AI chips.", {"NVDA": "AI", "AVGO": "AI"}),
     ("What risks do Tesla and Apple list about China?", {"TSLA": "china", "AAPL": "china"}),
+    ("How many subscribers does Netflix have?", {"NFLX": "paid membership"}),
+    ("How does Costco describe its membership program?", {"COST": "membership fee"}),
+    ("What does ExxonMobil say about its Upstream business?", {"XOM": "upstream"}),
+    ("What drives Visa's payments volume?", {"V": "payments volume"}),
 ]
 
 

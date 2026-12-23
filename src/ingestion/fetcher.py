@@ -16,7 +16,7 @@ import config  # sets EDGAR identity as a side effect
 
 from edgar import Company
 
-# The 10 companies we support — maps ticker to readable name
+# The 25 companies we support — maps ticker to readable name
 COMPANIES = {
     "AAPL": "Apple",
     "MSFT": "Microsoft",
@@ -28,6 +28,21 @@ COMPANIES = {
     "AVGO": "Broadcom",
     "JPM": "JPMorgan",
     "UNH": "UnitedHealth",
+    "BRK-B": "Berkshire Hathaway",
+    "LLY": "Eli Lilly",
+    "XOM": "ExxonMobil",
+    "V": "Visa",
+    "JNJ": "Johnson & Johnson",
+    "MA": "Mastercard",
+    "PG": "Procter & Gamble",
+    "HD": "Home Depot",
+    "COST": "Costco",
+    "ABBV": "AbbVie",
+    "WMT": "Walmart",
+    "BAC": "Bank of America",
+    "NFLX": "Netflix",
+    "CRM": "Salesforce",
+    "ACN": "Accenture",
 }
 
 

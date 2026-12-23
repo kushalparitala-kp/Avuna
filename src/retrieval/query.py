@@ -49,7 +49,23 @@ ALIASES = {
     "jpmorgan chase": "JPM",
     "unitedhealthcare": "UNH",
     "united health": "UNH",
+    "berkshire": "BRK-B",
+    "lilly": "LLY",
+    "exxon": "XOM",
+    "j&j": "JNJ",
+    "p&g": "PG",
+    "bofa": "BAC",
 }
+
+# Phrases where V, MA, HD or CRM is not a company, e.g. "Title V" or "Boston, MA".
+# They are removed before we look for tickers.
+NOT_TICKERS = re.compile(
+    r"\b(?:Title|Part|Section|Class|Series) V\b"
+    r"|\bV-\w+"  # "V-shaped"
+    r"|\b(?:Boston|Cambridge), MA\b"
+    r"|\bHD (?:video|TV|streaming)\b"
+    r"|\bCRM (?:software|systems?)\b"
+)
 
 # The instructions given to the LLM along with the retrieved chunks.
 QA_PROMPT = PromptTemplate(
@@ -70,13 +86,14 @@ QA_PROMPT = PromptTemplate(
 def detect_tickers(question: str) -> list[str]:
     """Return the tickers whose company name, alias or ticker appear in the question."""
     lowered = question.lower()
+    ticker_text = NOT_TICKERS.sub(" ", question)
     found = []
 
     for ticker, name in COMPANIES.items():
         # \b = word boundary, so "meta" doesn't match inside "metadata"
         name_hit = re.search(rf"\b{re.escape(name.lower())}\b", lowered)
         # Tickers must be typed in capitals ("AAPL"), so normal words don't match
-        ticker_hit = re.search(rf"\b{ticker}\b", question)
+        ticker_hit = re.search(rf"\b{ticker}\b", ticker_text)
         if name_hit or ticker_hit:
             found.append(ticker)
 
