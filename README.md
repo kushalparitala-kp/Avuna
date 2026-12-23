@@ -77,6 +77,7 @@ Run these from the project folder with the virtual environment active:
 | `python -m src.ingestion.sync --verify` | Check that every company's chunk count is complete |
 | `python -m src.ingestion.sync --facts` | Rebuild `facts/financials.json` for all companies |
 | `python eval.py` | Measure retrieval and ranking accuracy |
+| `python eval.py --hard` | Grade the answers to 10 harder questions (makes 10 Groq calls, takes a few minutes) |
 
 ---
 
@@ -85,6 +86,7 @@ Run these from the project folder with the virtual environment active:
 Results from `eval.py` on December 22, 2026:
 
 - **Retrieval hit rate:** 22/22 (100%). A hit means a retrieved chunk from the right company contains the expected phrase. It was 20/22 until two test cases that didn't match the filings' wording were corrected; the search itself didn't change.
+- **Hard questions:** 4/10 (December 23, 2026). These check that the final answer states the right fact, not just that a matching chunk was found, so they are a much tougher test than the 22/22.
 - **Ranking questions:** 3/3 put the right company first, checked against `facts/financials.json`.
 
 ---

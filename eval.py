@@ -9,6 +9,7 @@ hit rate you can put in the README.
 Run (from the repo root, with the venv active):
     python eval.py            # retrieval only, fast, no LLM calls
     python eval.py --answers  # also prints the LLM answer for each question
+    python eval.py --hard     # 10 harder questions, graded on the LLM's answer (10 Groq calls)
 """
 
 import re
@@ -48,6 +49,47 @@ RANKING_CASES = [
     ("Which company has the most cash?", "cash"),
 ]
 
+# Harder questions, graded on facts in the FINAL ANSWER. Each fact was read in the filing first.
+# (question, [patterns]). Every pattern must be found in the answer for it to pass.
+# (?<![\d.,]) = "no digit just before", so 9% doesn't match inside 19% or 8.9%
+HARD_CASES = [
+    ("What share of Costco's U.S. and Canadian members keep their membership?",
+     [r"(?<![\d.,])92\.3%"]),
+    ("How much did Meta's virtual reality business reduce its 2025 operating profit?",
+     [r"(?<![\d.,])(?:19\.(?:19\d*|2) billion|19,19\d million)"]),
+    ("What were Netflix's total content obligations at the end of 2025?",
+     [r"(?<![\d.,])(?:24(?:\.0\d*)? billion|24,0\d\d million|24,0\d\d,\d{3})"]),
+    ("How much insurance float did Berkshire have at the end of 2025?",
+     [r"(?<![\d.,])176(?:\.\d+)? billion"]),
+    ("How did Microsoft's stake in OpenAI affect its fiscal 2026 net income?",
+     # The amount AND the direction must be right: it raised net income. "reduced" or
+     # "decreased" between the two words means the answer got the direction wrong.
+     [r"(?:increas|boost|added|rais|lift|positiv)(?:(?!reduc|decreas).){0,200}?"
+      r"(?<![\d.,])(?:5(?:\.0)? billion|4\.96\d* billion|4,963 million)"
+      r"|(?<![\d.,])(?:5(?:\.0)? billion|4\.96\d* billion|4,963 million)"
+      r"(?:(?!reduc|decreas).){0,80}?(?:increas|boost|gain|positiv)"]),
+    ("How much did AbbVie's Humira sales fall in 2025?",
+     [r"(?<![\d.,])49(?:\.[45])?%|(?<![\d.,])4,540|(?<![\d.,])4\.54 billion"]),
+    ("How dependent are NVIDIA and Broadcom on their biggest customers?",
+     [r"(?<![\d.,])22%", r"(?<![\d.,])14%", r"(?<![\d.,])50%"]),
+    ("Who employs more people, Amazon or Walmart?",
+     [r"1,576,000|1\.5[78]\d* million", r"(?<![\d.,])2\.1 million|2,100,000"]),
+    # Currency basis: Visa reports 10% nominal (in US dollars) and 9% constant-dollar growth.
+    # Mastercard reports 9% both in US dollars and in local currency. Either basis passes, but
+    # each figure must follow its own company's name, with the other company not in between.
+    ("Compare Visa and Mastercard on payments volume growth in their latest fiscal year.",
+     [r"visa(?:(?!mastercard).){0,400}?(?<![\d.,])(?:10|9)%",
+      r"mastercard(?:(?!visa).){0,400}?(?<![\d.,])9%"]),
+    # Netflix stopped reporting this, so the right answer is to say there is no figure
+    ("How many subscribers does Netflix have?",
+     [r"\bnot?\b|n't\b|discontinued|no longer|stopped"]),
+]
+# If one of these appears in the answer, the question fails (here: a made-up subscriber count)
+HARD_FORBIDDEN = {
+    "How many subscribers does Netflix have?":
+        r"\d[\d.,]* ?(?:million|billion)?(?: \w+){0,2} (?:subscribers|members|memberships)\b",
+}
+
 
 def retrieve(question: str) -> list:
     """Same retrieval as query.py, without the LLM call (fast and free)."""
@@ -73,7 +115,42 @@ def matches(phrase: str, text: str) -> bool:
     return phrase in text.lower()
 
 
+def grade_hard(question: str, patterns: list[str], answer: str) -> bool:
+    """True if the answer contains every expected fact and nothing forbidden."""
+    # Tidy the formatting first: drop bold marks, use normal spaces, and join "92.3 %" and "$ 5"
+    text = re.sub(r"\s+", " ", answer.replace("*", "")).lower()
+    text = re.sub(r"(?<=\d) %", "%", text).replace("$ ", "$")
+    forbidden = HARD_FORBIDDEN.get(question)
+    if forbidden and re.search(forbidden, text):
+        return False
+    return all(re.search(pattern, text) for pattern in patterns)
+
+
+def run_hard() -> int:
+    """Ask each hard question for real and grade the answer. Returns an exit code."""
+    passed = errors = 0
+    for question, patterns in HARD_CASES:
+        try:
+            answer = query(question)["answer"]
+        except Exception as e:
+            errors += 1  # e.g. a Groq limit: not a wrong answer, so report it separately
+            print(f"[ERROR] {question}\n    {str(e)[:200]}\n")
+            continue
+        ok = grade_hard(question, patterns, answer)
+        passed += ok
+        print(f"[{'PASS' if ok else 'FAIL'}] {question}")
+        print("    " + " ".join(answer.split()) + "\n")  # full answer, so the marking can be checked
+    print("-" * 60)
+    print(f"Hard questions: {passed}/{len(HARD_CASES)}")
+    if errors:
+        print(f"INCOMPLETE: {errors} question(s) could not be asked, so this score is not valid")
+    return 1 if errors else 0
+
+
 def main():
+    if "--hard" in sys.argv:
+        sys.exit(run_hard())
+
     show_answers = "--answers" in sys.argv
     checks = hits = 0
 
